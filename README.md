@@ -61,15 +61,18 @@ http://localhost:8000/docs/?u=https://example.com/sample.csv
 
 ## Sample Data
 
-The viewer ships with three quick-load sample CSVs (visible under "サンプル:" on the page):
+The viewer ships with four quick-load sample CSVs (visible under "サンプル:" on the page):
 
 | Label | Source | License |
 | --- | --- | --- |
 | Omeka S BulkImport `item.csv` | [omeka-j/Omeka-S-module-BulkImport-Sample-Data](https://github.com/omeka-j/Omeka-S-module-BulkImport-Sample-Data) | CC0-1.0 |
 | `iris.csv` | [mwaskom/seaborn-data](https://github.com/mwaskom/seaborn-data) | (per upstream) |
 | `titanic.csv` | [datasciencedojo/datasets](https://github.com/datasciencedojo/datasets) | (per upstream) |
+| Cary food-scrap records | [Town of Cary Open Data](https://data.townofcary.org/explore/dataset/food-waste-recycling-participation/) | CC0-1.0 |
 
 The Omeka S sample illustrates the Dublin Core column layout (`dcterms:title`, `dcterms:description`, ...) used by the BulkImport module — handy for previewing a CSV before importing it into Omeka S.
+
+Use the Cary sample to check that a repeated date can correspond to distinct records. Search for `2023-01-08` to see counts of 8 and 37. The [source-data walkthrough](https://spreadsheettoapp.ai/case-studies/cary-food-waste-audit#repeated-dates) shows how to verify the two rows before summarizing by date.
 
 ## Dependencies
 
