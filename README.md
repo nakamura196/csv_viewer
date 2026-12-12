@@ -6,7 +6,12 @@ A simple, responsive web-based CSV viewer that supports URL-based CSV loading, b
 
 - Load CSV data via a direct URL or through a query parameter (`?u=`).
 - Display CSV data in a responsive and interactive table with pagination, search, and sorting (powered by DataTables).
-- Choose which columns to show; the selection is kept in the URL (`&cols=1,3,5`, 1-based), so a shared link opens with the same columns.
+- Choose which columns to show.
+- Column summary: count and share of each value; press a value to filter by it.
+- The current view is kept in the URL, so a shared link opens in the same state. Columns are 1-based: `cols=1,3,5`, `q=word`, `sort=-6` (descending), `f=5:female` (repeatable), `facet=2`.
+- Save the visible columns and rows as CSV.
+- Open a file on your device; it never leaves the browser.
+- Detects UTF-8, UTF-16, Shift_JIS and EUC-JP.
 - Modern and clean UI styled with **Tailwind CSS**.
 - Automatically parses CSV headers and skips empty rows.
 
