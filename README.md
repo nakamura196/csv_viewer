@@ -6,6 +6,7 @@ A simple, responsive web-based CSV viewer that supports URL-based CSV loading, b
 
 - Load CSV data via a direct URL or through a query parameter (`?u=`).
 - Display CSV data in a responsive and interactive table with pagination, search, and sorting (powered by DataTables).
+- Choose which columns to show; the selection is kept in the URL (`&cols=1,3,5`, 1-based), so a shared link opens with the same columns.
 - Modern and clean UI styled with **Tailwind CSS**.
 - Automatically parses CSV headers and skips empty rows.
 
