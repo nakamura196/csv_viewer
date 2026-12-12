@@ -66,6 +66,9 @@
       href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
     />
 
+    <!-- 表の画面の計算部分。直したら v= を上げる -->
+    <script src="./assets/csv-core.js?v=1"></script>
+
     <!-- LDAS Design System (static.css)
          DataTables の CSS より後に読み込んで上書きできる順に置く。 -->
     <link
@@ -114,9 +117,37 @@
       .has-csv .ds-table-wrap { margin-top: 0; }
 
       /* 表示する列。一覧は表の上に重ね、選びながら表の変化が見えるようにする */
-      .cols { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 1rem; }
-      .cols__status { font-size: 0.875rem; color: var(--ds-fg-muted); }
-      .cols__panel { position: absolute; z-index: 30; top: calc(100% + 0.25rem); left: 0; width: min(40rem, 100%); padding: 1rem; background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: 0.25rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
+      .has-csv .tools { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; }
+      .cols { display: contents; }
+      .tools__status { font-size: 0.875rem; color: var(--ds-fg-muted); margin: 0 0.5rem; }
+      .tools__search { flex: 1 1 14rem; max-width: 24rem; margin-left: auto; }
+      .tools__search .ds-input { width: 100%; }
+      @media (max-width: 639px) { .tools__search { flex-basis: 100%; max-width: none; } }
+      .loader__file { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-top: 0.75rem; }
+      .loader__file .loader__hint { flex: 1 1 16rem; margin: 0; }
+
+      .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; font-size: 0.875rem; }
+      .chips button { max-width: 100%; padding: 0.25rem 0.625rem; font: inherit; text-align: left; overflow-wrap: anywhere; color: var(--ds-fg); background: var(--ds-band); border: 1px solid var(--ds-border); border-radius: 0.25rem; cursor: pointer; }
+      .chips button:hover { border-color: var(--ds-primary); }
+
+      /* 列の内訳 */
+      .facet { padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--ds-border); border-radius: 0.25rem; }
+      .facet__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+      .facet__head label { font-weight: 700; }
+      .facet__head select { width: auto; max-width: 100%; flex: 0 1 20rem; }
+      .facet__summary { margin: 0; font-size: 0.875rem; color: var(--ds-fg-muted); }
+      .facet__list { list-style: none; margin: 0; padding: 0; max-height: 18rem; overflow-y: auto; }
+      .facet__list button { display: grid; grid-template-columns: minmax(6rem, 14rem) minmax(3rem, 1fr) 9rem; align-items: center; gap: 0.75rem; width: 100%; padding: 0.3rem 0.5rem; font: inherit; font-size: 0.875rem; text-align: left; color: var(--ds-fg); background: none; border: 0; border-left: 3px solid transparent; cursor: pointer; }
+      .facet__list button:hover { background: var(--ds-band); }
+      .facet__list button[aria-pressed="true"] { font-weight: 700; background: var(--ds-band); border-left-color: var(--ds-primary); }
+      .facet__list button:focus-visible { outline: 2px solid var(--ds-primary); outline-offset: -2px; }
+      .facet__value { overflow-wrap: anywhere; }
+      .facet__bar { height: 0.875rem; background: var(--ds-band); }
+      .facet__bar > span { display: block; height: 100%; min-width: 1px; background: var(--ds-primary); }
+      .facet__count { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      @media (max-width: 639px) { .facet__list button { grid-template-columns: 1fr auto; gap: 0.125rem 0.75rem; } .facet__bar { grid-column: 1 / -1; grid-row: 2; height: 0.5rem; } }
+      #csvTable td a { color: var(--ds-primary); text-decoration: underline; overflow-wrap: anywhere; }
+      .cols__panel { position: absolute; z-index: 30; top: 3rem; left: 0; width: min(40rem, 100%); padding: 1rem; background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: 0.25rem; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); }
       .cols__tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
       .cols__tools .ds-input { flex: 1 1 14rem; width: auto; min-width: 0; }
       .cols__list { list-style: none; margin: 0; padding: 0; max-height: min(20rem, 50vh); overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 0 1rem; }
@@ -200,6 +231,11 @@
             <button id="loadCsv" class="ds-btn" type="button" data-i18n="loadButton">読み込む</button>
           </div>
           <div id="csvError" class="ds-error" role="alert" hidden></div>
+          <div class="loader__file">
+            <button id="pickFile" class="ds-btn ds-btn--secondary" type="button" data-i18n="pickFile">手元のファイルを開く</button>
+            <input id="csvFile" type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values" hidden />
+            <p class="loader__hint" data-i18n="fileHint">ブラウザの中だけで開きます。ファイルの中身は送信しません。</p>
+          </div>
           <p class="loader__hint" data-i18n-html="hint">
             このページの URL に <code>?u=&lt;CSV の URL&gt;</code> を付けると、開いたときに自動で読み込みます。
           </p>
@@ -239,17 +275,18 @@
           <h2 id="news-heading" class="ds-block-title" data-i18n="newsTitle">お知らせ</h2>
           <!-- build:news -->
     <ul class="news">
+            <li><time datetime="2026-12-12">2026-12-12</time><a href="./news/2026-12-12-viewer-tools/"><span data-lang="ja">列の内訳、絞り込み、保存などの機能を加えました</span><span data-lang="en">Column summary, filters, saving, and more</span></a></li>
             <li><time datetime="2026-12-11">2026-12-11</time><a href="./news/2026-12-11-columns/"><span data-lang="ja">表示する列を選べるようになりました</span><span data-lang="en">Choose which columns to show</span></a></li>
             <li><time datetime="2026-12-11">2026-12-11</time><a href="./news/2026-12-11-redesign/"><span data-lang="ja">デザインを新しくし、案内のページを加えました</span><span data-lang="en">New design and new information pages</span></a></li>
-            <li><time datetime="2026-05-26">2026-05-26</time><a href="./news/2026-05-26-i18n/"><span data-lang="ja">日本語と英語の表示に対応しました</span><span data-lang="en">Japanese and English interface</span></a></li>
           </ul>
     <!-- /build:news -->
           <p class="news-more"><a href="./news/" data-i18n="newsAll">お知らせの一覧</a></p>
         </section>
 
-        <div id="cols" class="cols view-csv" hidden>
+        <div id="tools" class="tools view-csv" hidden>
+        <div id="cols" class="cols">
           <button id="colsToggle" class="ds-btn ds-btn--secondary" type="button" aria-expanded="false" aria-controls="colsPanel" data-i18n="colsButton">表示する列</button>
-          <span id="colsStatus" class="cols__status" role="status"></span>
+          
           <div id="colsPanel" class="cols__panel" role="group" aria-label="表示する列" data-i18n-aria-label="colsButton" hidden>
             <div class="cols__tools">
               <input id="colsFilter" class="ds-input" type="search" autocomplete="off" placeholder="列名で絞り込む" aria-label="列名で絞り込む" data-i18n-placeholder="colsFilter" data-i18n-aria-label="colsFilter" />
@@ -261,6 +298,25 @@
             <p class="cols__note" data-i18n="colsNote">選んだ列はこのページの URL に残ります。検索の対象は、表示している列だけです。</p>
           </div>
         </div>
+          <button id="facetToggle" class="ds-btn ds-btn--secondary" type="button" aria-expanded="false" aria-controls="facet" data-i18n="facetButton">列の内訳</button>
+          <button id="copyLink" class="ds-btn ds-btn--secondary" type="button" data-i18n="copyLink">リンクをコピー</button>
+          <button id="saveCsv" class="ds-btn ds-btn--secondary" type="button" data-i18n="saveCsv">CSV で保存</button>
+          <span id="colsStatus" class="tools__status" role="status"></span>
+          <span id="toolsMessage" class="tools__status" role="status"></span>
+          <div class="tools__search">
+            <input id="tableSearch" class="ds-input" type="search" autocomplete="off" placeholder="表の中を検索" aria-label="表の中を検索" data-i18n-placeholder="tableSearch" data-i18n-aria-label="tableSearch" />
+          </div>
+        </div>
+        <div id="chips" class="chips view-csv" hidden></div>
+        <section id="facet" class="facet view-csv" aria-label="列の内訳" data-i18n-aria-label="facetButton" hidden>
+          <div class="facet__head">
+            <label for="facetCol" data-i18n="facetButton">列の内訳</label>
+            <select id="facetCol" class="ds-input"></select>
+            <p id="facetSummary" class="facet__summary"></p>
+          </div>
+          <ul id="facetList" class="facet__list"></ul>
+          <p id="facetNote" class="cols__note"></p>
+        </section>
         <p id="colsEmpty" class="view-csv" data-i18n="colsEmpty" hidden>表示する列が選ばれていません。「表示する列」から選んでください。</p>
 
         <section id="tableWrap" class="ds-table-wrap view-csv" data-i18n-aria-label="tableAriaLabel" aria-label="CSV テーブル">
@@ -339,6 +395,25 @@
           errUrlRequired: "CSV の URL を入力してください。",
           errLoadFailed: "CSV の読み込みに失敗しました。URL と、配布元が外部からの読み込み（CORS）を許可しているかを確認してください。",
           errEmpty: "表として表示できるデータがありませんでした。",
+          pickFile: "手元のファイルを開く",
+          fileHint: "ブラウザの中だけで開きます。ファイルの中身は送信しません。",
+          tableSearch: "表の中を検索",
+          copyLink: "リンクをコピー",
+          copied: "コピーしました",
+          copyFailed: "コピーできませんでした。アドレス欄の URL をお使いください。",
+          saveCsv: "CSV で保存",
+          encodingNote: (e) => `文字コード: ${e}`,
+          filterLabel: "絞り込み:",
+          filterRemove: (name) => `${name} の絞り込みを外す`,
+          filterClear: "すべて外す",
+          blankValue: "（空欄）",
+          facetButton: "列の内訳",
+          facetSummary: (f) => `対象 ${f.total.toLocaleString("ja")} 行・値 ${f.distinct.toLocaleString("ja")} 種類・空欄 ${f.blank.toLocaleString("ja")} 行`,
+          facetStats: (s) => `最小 ${s.min} / 平均 ${s.mean} / 最大 ${s.max}`,
+          facetCount: (n, p) => `${n.toLocaleString("ja")} 件（${p}%）`,
+          facetRest: (r, p) => `ほか ${r.kinds.toLocaleString("ja")} 種類: ${r.count.toLocaleString("ja")} 件（${p}%）`,
+          facetUnique: "空欄を除き、すべて異なる値です。",
+          facetNote: "値を押すと、その行だけに絞り込みます。もう一度押すと戻ります。",
           colsButton: "表示する列",
           colsFilter: "列名で絞り込む",
           colsShowAll: "すべて表示",
@@ -351,7 +426,6 @@
           colsStatus: (total, shown) => `${total.toLocaleString("ja")} 列中 ${shown.toLocaleString("ja")} 列を表示`,
           colsUnnamed: (n) => `（列 ${n}）`,
           dt: {
-            search: "検索:",
             lengthMenu: "_MENU_ 件表示",
             info: "_START_ - _END_ / _TOTAL_ 件",
             infoEmpty: "0 件",
@@ -389,6 +463,25 @@
           errUrlRequired: "Please enter a CSV URL.",
           errLoadFailed: "Failed to load the CSV. Check the URL and that the server allows cross-origin requests (CORS).",
           errEmpty: "The file has no data to show as a table.",
+          pickFile: "Open a file on this device",
+          fileHint: "The file is opened inside your browser. Its contents are not sent anywhere.",
+          tableSearch: "Search the table",
+          copyLink: "Copy link",
+          copied: "Copied",
+          copyFailed: "Could not copy. Please use the URL in the address bar.",
+          saveCsv: "Save as CSV",
+          encodingNote: (e) => `Encoding: ${e}`,
+          filterLabel: "Filters:",
+          filterRemove: (name) => `Remove the filter on ${name}`,
+          filterClear: "Clear all",
+          blankValue: "(blank)",
+          facetButton: "Column summary",
+          facetSummary: (f) => `${f.total.toLocaleString("en")} rows, ${f.distinct.toLocaleString("en")} distinct values, ${f.blank.toLocaleString("en")} blank`,
+          facetStats: (s) => `Min ${s.min} / Mean ${s.mean} / Max ${s.max}`,
+          facetCount: (n, p) => `${n.toLocaleString("en")} (${p}%)`,
+          facetRest: (r, p) => `${r.kinds.toLocaleString("en")} other values: ${r.count.toLocaleString("en")} (${p}%)`,
+          facetUnique: "Every value is different, apart from blanks.",
+          facetNote: "Press a value to show only its rows. Press it again to undo.",
           colsButton: "Columns",
           colsFilter: "Filter by column name",
           colsShowAll: "Show all",
@@ -416,7 +509,11 @@
       }
 
       let currentLang = detectLang();
-      let lastTableResult = null;
+      let table = null; // { keys, data, encoding, name, url } url が無ければ手元のファイル
+      let view = null; // 表の見え方 (CsvCore.defaultView の形)
+      let texts = []; // 検索用の文字列 (表示する列が変わったら作り直す)
+      let shownRows = new Set(); // 検索と絞り込みに合う行
+      let dataTable = null;
 
       function t(key) {
         return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key];
@@ -462,12 +559,9 @@
         } catch (_) {}
         const url = new URL(window.location.href);
         url.searchParams.set("lang", lang);
-        window.history.replaceState({}, "", readableUrl(url));
+        window.history.replaceState({}, "", CsvCore.readableUrl(url));
         applyI18n(lang);
-        if (lastTableResult) {
-          renderTable(lastTableResult);
-          renderColumnPicker();
-        }
+        if (table) renderAll();
       }
 
       // ---------- CSV loading ----------
@@ -502,72 +596,86 @@
 
       /** 表の画面の題・件数・元ファイルへのリンク。入口の画面では何もしない。 */
       function renderCsvHead() {
-        const csvUrl = getCsvUrlFromQuery();
-        if (!csvUrl || !document.documentElement.classList.contains("has-csv")) return;
-        const name = csvNameFromUrl(csvUrl);
-        document.title = `${name} | CSV Viewer`;
+        if (!document.documentElement.classList.contains("has-csv")) return;
+        const csvUrl = table ? table.url : getCsvUrlFromQuery();
+        const name = table ? table.name : csvNameFromUrl(csvUrl);
+        // 手元のファイルの名前は題に出さない (題は Google アナリティクスに送られるため)
+        document.title = csvUrl ? `${name} | CSV Viewer` : "CSV Viewer";
         document.getElementById("csvName").textContent = name;
-        document.getElementById("csvStatus").textContent = lastTableResult
-          ? t("summary")(lastTableResult.data.length, lastTableResult.keys.length)
+        document.getElementById("csvStatus").textContent = table
+          ? [t("summary")(table.data.length, table.keys.length), table.encoding !== "UTF-8" && t("encodingNote")(table.encoding)].filter(Boolean).join(" ・ ")
           : t("loading");
         const link = document.getElementById("csvSource");
         // javascript: などを href に入れない
-        if (/^https?:\/\//i.test(csvUrl)) {
-          link.href = csvUrl;
-          link.hidden = false;
-        }
+        link.hidden = !/^https?:\/\//i.test(csvUrl || "");
+        if (link.hidden) link.removeAttribute("href");
+        else link.href = csvUrl;
       }
 
       /** 読み込めなかったときは入口の画面に戻し、フォームと理由を見せる。 */
       function failCsv(msg) {
+        table = null;
         document.documentElement.classList.remove("has-csv", "loader-open");
         document.title = t("title");
         showError(msg);
       }
 
-      // ---------- 表示する列 ----------
+      // ---------- 表の見え方 ----------
       const COLS_FILTER_MIN = 10; // 列がこれより多いときだけ絞り込み欄を出す
-      let visibleCols = new Set(); // 表示中の列 (0 始まり)
-      let dataTable = null;
+      const $id = (id) => document.getElementById(id);
+      const colName = (i) => table.keys[i].trim() || t("colsUnnamed")(i + 1);
+      const percent = (n, total) => (total ? (100 * n) / total : 0).toFixed(1);
 
-      /** ?cols=1,3,5 (1 始まり) を読む。無い・使える番号が無いときは全列。 */
-      function colsFromQuery(total) {
-        const picked = (new URLSearchParams(window.location.search).get("cols") || "")
-          .split(",")
-          .filter((s) => /^\d+$/.test(s))
-          .map((s) => Number(s) - 1)
-          .filter((i) => i >= 0 && i < total);
-        return new Set(picked.length ? picked : Array.from({ length: total }, (_, i) => i));
+      // 検索と絞り込みは CsvCore で判定し、DataTables には合う行だけを見せる
+      $.fn.dataTable.ext.search.push((settings, _, row) => settings.nTable.id !== "csvTable" || shownRows.has(row));
+
+      function saveView() {
+        if (!table.url) return; // 手元のファイルは URL で共有できない
+        window.history.replaceState({}, "", CsvCore.viewUrl(window.location.href, view, table.keys.length));
       }
 
-      /** cols のカンマは %2C にせず、読める形のまま残す。 */
-      function readableUrl(url) {
-        return url.href.replace(/([?&]cols=)([^&#]*)/, (_, k, v) => k + v.replace(/%2C/gi, ","));
+      function updateRows() {
+        shownRows = new Set(CsvCore.matchRows(table.data, texts, view));
       }
 
-      /** 全列のときと 1 列も無いときは cols を付けない。 */
-      function saveColsToUrl() {
-        const url = new URL(window.location.href);
-        const shown = [...visibleCols].sort((a, b) => a - b);
-        if (shown.length === 0 || shown.length === lastTableResult.keys.length) url.searchParams.delete("cols");
-        else url.searchParams.set("cols", shown.map((i) => i + 1).join(","));
-        window.history.replaceState({}, "", readableUrl(url));
+      /** 検索・絞り込みが変わったとき */
+      function refreshRows() {
+        updateRows();
+        dataTable.draw();
+        renderChips();
+        renderFacet();
+        saveView();
       }
 
+      function renderAll() {
+        texts = CsvCore.searchTexts(table.data, view.cols);
+        updateRows();
+        $id("tools").hidden = false;
+        $id("copyLink").hidden = !table.url;
+        $id("toolsMessage").textContent = "";
+        $id("tableSearch").value = view.q;
+        renderTable();
+        renderColumnPicker();
+        renderChips();
+        renderFacetSelect();
+        renderFacet();
+      }
+
+      // ---------- 表示する列 ----------
       function updateColsStatus() {
-        document.getElementById("colsStatus").textContent = t("colsStatus")(lastTableResult.keys.length, visibleCols.size);
-        const none = visibleCols.size === 0;
-        document.getElementById("colsEmpty").hidden = !none;
-        document.getElementById("tableWrap").hidden = none;
+        const none = view.cols.size === 0;
+        $id("colsStatus").textContent = t("colsStatus")(table.keys.length, view.cols.size);
+        $id("colsEmpty").hidden = !none;
+        $id("tableWrap").hidden = none;
+        $id("saveCsv").disabled = none;
       }
 
       /** 選択を表・件数・URL に反映する。並べ替えと検索語はそのまま残る。 */
       function applyCols() {
         updateColsStatus();
-        saveColsToUrl();
-        lastTableResult.keys.forEach((_, i) => dataTable.column(i).visible(visibleCols.has(i), false));
-        // 検索の対象を表示中の列に合わせ直す
-        dataTable.rows().invalidate("data").draw();
+        table.keys.forEach((_, i) => dataTable.column(i).visible(view.cols.has(i), false));
+        texts = CsvCore.searchTexts(table.data, view.cols);
+        refreshRows();
         dataTable.columns.adjust();
       }
 
@@ -576,110 +684,223 @@
       }
 
       function filterColumnPicker() {
-        const q = document.getElementById("colsFilter").value.trim().toLowerCase();
+        const q = $id("colsFilter").value.trim().toLowerCase();
         document.querySelectorAll("#colsList li").forEach((li) => {
           li.hidden = !li.textContent.toLowerCase().includes(q);
         });
         const none = matchedColItems().length === 0;
-        document.getElementById("colsNoMatch").hidden = !none;
+        $id("colsNoMatch").hidden = !none;
         for (const [id, all, matched] of [["colsShow", "colsShowAll", "colsShowMatched"], ["colsHide", "colsHideAll", "colsHideMatched"]]) {
-          const btn = document.getElementById(id);
-          btn.textContent = t(q ? matched : all);
-          btn.disabled = none;
+          $id(id).textContent = t(q ? matched : all);
+          $id(id).disabled = none;
         }
       }
 
       function renderColumnPicker() {
-        const { keys } = lastTableResult;
-        document.getElementById("colsList").replaceChildren(...keys.map((key, i) => {
+        $id("colsList").replaceChildren(...table.keys.map((_, i) => {
           const box = document.createElement("input");
           box.type = "checkbox";
           box.value = i;
-          box.checked = visibleCols.has(i);
+          box.checked = view.cols.has(i);
           const name = document.createElement("span");
-          name.textContent = key.trim() || t("colsUnnamed")(i + 1);
+          name.textContent = colName(i);
           const label = document.createElement("label");
           label.append(box, name);
           const li = document.createElement("li");
           li.append(label);
           return li;
         }));
-        document.getElementById("colsFilter").hidden = keys.length <= COLS_FILTER_MIN;
+        $id("colsFilter").hidden = table.keys.length <= COLS_FILTER_MIN;
         filterColumnPicker();
         updateColsStatus();
-        document.getElementById("cols").hidden = false;
       }
 
       function setMatchedCols(show) {
         matchedColItems().forEach((li) => {
           const box = li.querySelector("input");
           box.checked = show;
-          visibleCols[show ? "add" : "delete"](Number(box.value));
+          view.cols[show ? "add" : "delete"](Number(box.value));
         });
         applyCols();
       }
 
       function toggleColsPanel(open) {
-        document.getElementById("colsPanel").hidden = !open;
-        document.getElementById("colsToggle").setAttribute("aria-expanded", String(open));
+        $id("colsPanel").hidden = !open;
+        $id("colsToggle").setAttribute("aria-expanded", String(open));
       }
 
-      function renderTable({ keys, data }) {
-        const text = $.fn.dataTable.render.text().display;
+      // ---------- 絞り込みと列の内訳 ----------
+      function toggleFilter(col, value) {
+        if (view.filters.get(col) === value) view.filters.delete(col);
+        else view.filters.set(col, value);
+        refreshRows();
+      }
+
+      function renderChips() {
+        const box = $id("chips");
+        box.hidden = view.filters.size === 0;
+        const button = (text, label, onClick) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = text;
+          if (label) b.setAttribute("aria-label", label);
+          b.addEventListener("click", onClick);
+          return b;
+        };
+        const chips = [...view.filters].map(([i, v]) =>
+          button(`${colName(i)}: ${v || t("blankValue")} ×`, `${t("filterRemove")(colName(i))} (${v || t("blankValue")})`, () => toggleFilter(i, v)));
+        if (chips.length > 1) {
+          chips.push(button(t("filterClear"), "", () => {
+            view.filters.clear();
+            refreshRows();
+          }));
+        }
+        box.replaceChildren(t("filterLabel"), ...chips);
+      }
+
+      function renderFacetSelect() {
+        $id("facetCol").replaceChildren(...table.keys.map((_, i) => new Option(colName(i), i)));
+      }
+
+      function renderFacet() {
+        const open = view.facet !== null;
+        $id("facet").hidden = !open;
+        $id("facetToggle").setAttribute("aria-expanded", String(open));
+        if (!open) return;
+        const col = view.facet;
+        $id("facetCol").value = String(col);
+        const f = CsvCore.facet(table.data, CsvCore.matchRows(table.data, texts, view, col), col);
+        const round = (n) => Number(n.toPrecision(6)).toLocaleString(currentLang, { maximumFractionDigits: 4, useGrouping: false });
+        const stats = f.stats && f.distinct > 2 ? t("facetStats")({ min: round(f.stats.min), mean: round(f.stats.mean), max: round(f.stats.max) }) : "";
+        $id("facetSummary").textContent = [t("facetSummary")(f), stats].filter(Boolean).join(" ・ ");
+
+        const focused = document.activeElement?.closest?.("#facetList button")?.dataset.value;
+        const span = (cls, text) => Object.assign(document.createElement("span"), { className: cls, textContent: text });
+        const showList = !f.unique;
+        $id("facetList").replaceChildren(...(showList ? f.top : []).map(({ value, count }) => {
+          const p = percent(count, f.total);
+          const bar = span("facet__bar", "");
+          const fill = document.createElement("span");
+          fill.style.width = `${p}%`;
+          bar.append(fill);
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.value = value;
+          b.setAttribute("aria-pressed", String(view.filters.get(col) === value));
+          b.append(span("facet__value", value || t("blankValue")), bar, span("facet__count", t("facetCount")(count, p)));
+          b.addEventListener("click", () => toggleFilter(col, value));
+          const li = document.createElement("li");
+          li.append(b);
+          return li;
+        }));
+        if (focused !== undefined) {
+          [...document.querySelectorAll("#facetList button")].find((b) => b.dataset.value === focused)?.focus();
+        }
+        $id("facetNote").textContent = !showList
+          ? t("facetUnique")
+          : [f.rest.kinds > 0 && t("facetRest")(f.rest, percent(f.rest.count, f.total)), f.top.length > 0 && t("facetNote")].filter(Boolean).join(" ");
+      }
+
+      // ---------- リンクと保存 ----------
+      let messageTimer;
+      function showToolsMessage(text) {
+        $id("toolsMessage").textContent = text;
+        clearTimeout(messageTimer);
+        messageTimer = setTimeout(() => ($id("toolsMessage").textContent = ""), 4000);
+      }
+
+      async function copyLink() {
+        flushSearch();
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToolsMessage(t("copied"));
+        } catch (_) {
+          showToolsMessage(t("copyFailed"));
+        }
+      }
+
+      /** 今見えている列と行を、見えている順に書き出す。Excel で文字化けしないよう BOM を付ける。 */
+      function saveCsv() {
+        flushSearch();
+        const cols = table.keys.map((_, i) => i).filter((i) => view.cols.has(i));
+        const rows = dataTable.rows({ search: "applied", order: "applied" }).indexes().toArray();
+        const csv = Papa.unparse([cols.map((i) => table.keys[i]), ...rows.map((r) => cols.map((i) => table.data[r][i]))]);
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" }));
+        a.download = `${table.name.replace(/\.[a-z0-9]{2,4}$/i, "")}-view.csv`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      }
+
+      // ---------- 表 ----------
+      function renderTable() {
+        if (dataTable) $("#csvTable").off("order.dt");
         dataTable = $("#csvTable").DataTable({
           destroy: true,
+          dom: "lrtip", // 検索欄は表の上の道具の並びに置く
           paging: true,
           pageLength: 25,
           searching: true,
           info: true,
           scrollX: true,
-          order: [[0, "asc"]],
-          data: data,
-          // CSV の中身は外部の入力。HTML として解釈させず、必ず文字として表示する (XSS 対策)
-          columns: keys.map((key, i) => ({
-            title: $("<div>").text(key).html(),
-            visible: visibleCols.has(i),
-            render: (value, type) => {
-              if (type === "display") return text(value);
-              // 隠した列は検索に当てない (理由の見えない行が残るのを防ぐ)
-              if (type === "filter" && !visibleCols.has(i)) return "";
-              return value;
-            },
+          order: [[view.sort.col, view.sort.dir]],
+          data: table.data,
+          // CSV の中身は外部の入力。HTML として解釈させない (XSS 対策は CsvCore.cellHtml と escapeHtml)
+          columns: table.keys.map((_, i) => ({
+            title: CsvCore.escapeHtml(colName(i)),
+            visible: view.cols.has(i),
+            render: (value, type) => (type === "display" ? CsvCore.cellHtml(value) : value),
           })),
           language: I18N[currentLang].dt || {},
         });
+        $("#csvTable").on("order.dt", () => {
+          const [first] = dataTable.order();
+          if (!first || (first[0] === view.sort.col && first[1] === view.sort.dir)) return;
+          view.sort = { col: first[0], dir: first[1] };
+          saveView();
+        });
       }
 
-      function loadCsv(csvUrl) {
-        if (!csvUrl) {
-          showError(t("errUrlRequired"));
+      /** 読み取った中身を表にする。source は { name, url }。 */
+      function openCsv(buffer, source) {
+        const { text, encoding } = CsvCore.decode(buffer);
+        const { keys, data } = CsvCore.toTable(Papa.parse(text, { skipEmptyLines: true }).data);
+        if (data.length === 0) {
+          failCsv(t("errEmpty"));
           return;
         }
-        clearError();
+        table = { keys, data, encoding, ...source };
+        view = source.url ? CsvCore.parseView(window.location.search, keys.length) : CsvCore.defaultView(keys.length);
+        document.documentElement.classList.add("has-csv");
+        renderCsvHead();
+        renderAll();
+      }
 
-        Papa.parse(csvUrl, {
-          download: true,
-          header: true,
-          skipEmptyLines: true,
-          complete: (results) => {
-            const rows = results.data;
-            const keys = Object.keys(rows[0] || {});
-            if (keys.length === 0) {
-              failCsv(t("errEmpty"));
-              return;
-            }
-            // 項目が足りない行は空欄にする (undefined のままだと DataTables が警告の箱を出す)
-            const data = rows.map((row) => keys.map((k) => row[k] ?? ""));
-            lastTableResult = { keys, data };
-            visibleCols = colsFromQuery(keys.length);
-            renderCsvHead();
-            renderTable(lastTableResult);
-            renderColumnPicker();
-          },
-          error: () => {
-            failCsv(t("errLoadFailed"));
-          },
-        });
+      async function loadCsv(csvUrl) {
+        clearError();
+        let buffer;
+        try {
+          const res = await fetch(csvUrl);
+          if (!res.ok) throw new Error(String(res.status));
+          buffer = await res.arrayBuffer();
+        } catch (_) {
+          failCsv(t("errLoadFailed"));
+          return;
+        }
+        openCsv(buffer, { name: csvNameFromUrl(csvUrl), url: csvUrl });
+      }
+
+      async function openFile(file) {
+        clearError();
+        // 前の CSV の URL と見え方を消す。再読み込みすると入口の画面に戻る
+        const url = new URL(window.location.href);
+        CsvCore.clearView(url);
+        url.searchParams.delete("u");
+        window.history.replaceState({}, "", url);
+        $id("csvUrl").value = "";
+        document.documentElement.classList.remove("loader-open");
+        $id("toggleLoader").setAttribute("aria-expanded", "false");
+        openCsv(await file.arrayBuffer(), { name: file.name, url: null });
       }
 
       // ---------- wire up ----------
@@ -697,7 +918,7 @@
         }
         const url = new URL(window.location.href);
         url.searchParams.set("u", csvUrl);
-        url.searchParams.delete("cols"); // 列の番号は前の CSV のもの
+        CsvCore.clearView(url); // 列の番号などは前の CSV のもの
         window.location.href = url.toString();
       });
 
@@ -718,7 +939,7 @@
         toggleColsPanel(colsToggle.getAttribute("aria-expanded") !== "true");
       });
       document.getElementById("colsList").addEventListener("change", (e) => {
-        visibleCols[e.target.checked ? "add" : "delete"](Number(e.target.value));
+        view.cols[e.target.checked ? "add" : "delete"](Number(e.target.value));
         applyCols();
       });
       document.getElementById("colsFilter").addEventListener("input", filterColumnPicker);
@@ -732,6 +953,37 @@
       });
       document.addEventListener("click", (e) => {
         if (!document.getElementById("cols").contains(e.target)) toggleColsPanel(false);
+      });
+
+      let searchTimer;
+      function flushSearch() {
+        clearTimeout(searchTimer);
+        const q = $id("tableSearch").value.trim();
+        if (!table || q === view.q) return;
+        view.q = q;
+        refreshRows();
+      }
+      $id("tableSearch").addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(flushSearch, 250);
+      });
+      $id("facetToggle").addEventListener("click", () => {
+        view.facet = view.facet === null ? CsvCore.firstFacetCol(table.data, table.keys.length) : null;
+        renderFacet();
+        saveView();
+      });
+      $id("facetCol").addEventListener("change", (e) => {
+        view.facet = Number(e.target.value);
+        renderFacet();
+        saveView();
+      });
+      $id("copyLink").addEventListener("click", copyLink);
+      $id("saveCsv").addEventListener("click", saveCsv);
+      $id("pickFile").addEventListener("click", () => $id("csvFile").click());
+      $id("csvFile").addEventListener("change", (e) => {
+        const [file] = e.target.files;
+        if (file) openFile(file);
+        e.target.value = ""; // 同じファイルをもう一度選べるように
       });
 
       const csvUrlFromQuery = getCsvUrlFromQuery();
