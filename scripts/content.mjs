@@ -1,0 +1,70 @@
+// 下位ページの文章。直したら `npm run build` で docs/ に書き出す。
+const repo = 'https://github.com/nakamura196/csv_viewer';
+
+/** お知らせ。新しいものを上に足す。 */
+export const news = [
+  {
+    date: '2026-12-11', slug: '2026-12-11-redesign',
+    ja: { title: 'デザインを新しくし、案内のページを加えました', body: `
+<p>CSV Viewer の画面を、LDAS Design System の新しい版に合わせました。</p>
+<ul>
+<li>CSV を読み込んだ後は入力欄をたたみ、表を画面の幅いっぱいに表示します。別のファイルは「別の CSV を開く」から開けます。</li>
+<li>表の上に、ファイル名・行数・列数・元のファイルへのリンクを表示します。</li>
+<li>最初に表示する行数を 10 行から 25 行に増やしました。</li>
+<li>「使い方」「このサイトについて」「お知らせ」のページを加えました。</li>
+</ul>
+<p><code>?u=</code> を使ったこれまでのリンクは、そのまま使えます。</p>` },
+    en: { title: 'New design and new information pages', body: `
+<p>CSV Viewer now uses the latest version of the LDAS Design System.</p>
+<ul>
+<li>Once a CSV is loaded, the form is folded away and the table uses the full width of the window. Use "Open another CSV" to load a different file.</li>
+<li>The file name, the number of rows and columns, and a link to the source file appear above the table.</li>
+<li>The table now starts with 25 rows per page instead of 10.</li>
+<li>New pages: How to use, About, and News.</li>
+</ul>
+<p>Existing links that use <code>?u=</code> keep working.</p>` },
+  },
+  {
+    date: '2026-05-26', slug: '2026-05-26-i18n',
+    ja: { title: '日本語と英語の表示に対応しました', body: `
+<p>画面右上のボタンで、日本語と英語を切り替えられるようにしました。あわせて、共通のデザインシステムを適用しました。</p>` },
+    en: { title: 'Japanese and English interface', body: `
+<p>You can switch between Japanese and English with the buttons at the top right. A shared design system was applied at the same time.</p>` },
+  },
+  {
+    date: '2024-12-06', slug: '2024-12-06-release',
+    ja: { title: 'CSV Viewer を公開しました', body: `
+<p>URL を指定して CSV を読み込み、ブラウザ上で表として閲覧するツールを公開しました。</p>` },
+    en: { title: 'CSV Viewer released', body: `
+<p>CSV Viewer loads a CSV file from a URL and shows it as a table in your browser.</p>` },
+  },
+];
+
+const block = (title, body) => `<section class="ds-block"><h2 class="ds-block-title">${title}</h2>${body}</section>`;
+
+export const pages = {
+  usage: {
+    ja: { title: '使い方', lead: 'CSV を開く方法と、開けないときの確認点です。', body:
+      block('CSV を開く', '<ol><li>CSV ファイルの URL を入力欄に貼り付けます。</li><li>「読み込む」を押します。</li></ol><p>1 行目は列の名前として扱います。</p>')
+      + block('リンクで共有する', '<p>URL の末尾に <code>?u=</code> と CSV の URL を付けると、開いたときに自動で読み込みます。</p><pre><code>https://csv.ldas.jp/?u=https://example.com/data.csv</code></pre><p>CSV の URL に <code>&amp;</code> や <code>#</code> が含まれるときは、URL エンコードしてください。入力欄から開くと、自動でエンコードされた URL になります。</p>')
+      + block('表を操作する', '<ul><li>列の名前を押すと、その列で並べ替えます。</li><li>右上の検索欄で、全体から行を絞り込めます。</li><li>左上で、1 ページに表示する行数を変えられます。</li></ul>')
+      + block('開けないとき', `<ul><li>ファイルの配布元が、ほかのサイトからの読み込み（CORS）を許可していないと開けません。</li><li>GitHub のファイルは、<code>raw.githubusercontent.com</code> で始まる URL を使ってください。</li><li>ログインが必要なファイルは開けません。</li></ul>`) },
+    en: { title: 'How to use', lead: 'How to open a CSV, and what to check when it does not open.', body:
+      block('Open a CSV', '<ol><li>Paste the URL of a CSV file into the form.</li><li>Press "Load CSV".</li></ol><p>The first row is used as the column names.</p>')
+      + block('Share a link', '<p>Add <code>?u=</code> and the URL of a CSV to load it automatically.</p><pre><code>https://csv.ldas.jp/?u=https://example.com/data.csv</code></pre><p>If the CSV URL contains <code>&amp;</code> or <code>#</code>, percent-encode it. Opening the file from the form does this for you.</p>')
+      + block('Work with the table', '<ul><li>Press a column name to sort by that column.</li><li>Use the search box at the top right to filter rows.</li><li>Change the number of rows per page at the top left.</li></ul>')
+      + block('When a file does not open', '<ul><li>The server that hosts the file must allow cross-origin requests (CORS).</li><li>For files on GitHub, use the URL that starts with <code>raw.githubusercontent.com</code>.</li><li>Files that require sign-in cannot be opened.</li></ul>') },
+  },
+  about: {
+    ja: { title: 'このサイトについて', lead: 'CSV Viewer の目的、データの扱い、運営者です。', body:
+      block('概要', '<p>CSV Viewer は、Web で公開されている CSV ファイルを、ダウンロードせずに表として閲覧するためのツールです。登録は要りません。</p>')
+      + block('データの扱い', '<p>CSV は、お使いのブラウザが配布元から直接読み込みます。CSV の中身をこのサイトのサーバに送ったり、保存したりすることはありません。</p><p>利用状況の把握のため、Google アナリティクスを使っています。閲覧したページの URL が送られるため、<code>?u=</code> に指定した CSV の URL も含まれます。公開していない URL は指定しないでください。</p>')
+      + block('運営者', '<p>中村 覚（東京大学）</p>')
+      + block('ソースコード', `<p>ソースコードは MIT ライセンスで <a href="${repo}">GitHub</a> に公開しています。不具合の報告や要望は <a href="${repo}/issues">Issues</a> にお寄せください。</p><p>CSV の読み取りに PapaParse、表の表示に DataTables を使っています。</p>`) },
+    en: { title: 'About', lead: 'What CSV Viewer is for, how data is handled, and who runs it.', body:
+      block('Overview', '<p>CSV Viewer shows CSV files published on the web as tables, without downloading them first. No sign-up is needed.</p>')
+      + block('How data is handled', '<p>Your browser loads the CSV directly from its host. The contents are never sent to or stored on a server of this site.</p><p>This site uses Google Analytics to understand usage. The URL of the page you view is sent, including the CSV URL given in <code>?u=</code>. Please do not use URLs that are not public.</p>')
+      + block('Operator', '<p>Satoru Nakamura (The University of Tokyo)</p>')
+      + block('Source code', `<p>The source code is available on <a href="${repo}">GitHub</a> under the MIT License. Please report problems and requests in <a href="${repo}/issues">Issues</a>.</p><p>PapaParse reads the CSV, and DataTables displays the table.</p>`) },
+  },
+};

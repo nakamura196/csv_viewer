@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- scripts/build-pages.mjs が書き出したファイル。直接直さない。 -->
+<html lang="ja" data-title-ja="お知らせ | CSV Viewer" data-title-en="News | CSV Viewer">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>お知らせ | CSV Viewer</title>
+    <meta name="description" content="CSV Viewer の更新の記録です。" />
+    <meta name="theme-color" content="#04385f" />
+    <link rel="canonical" href="https://csv.ldas.jp/news/" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="../favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CSV Viewer" />
+    <meta property="og:title" content="お知らせ | CSV Viewer" />
+    <meta property="og:description" content="CSV Viewer の更新の記録です。" />
+    <meta property="og:url" content="https://csv.ldas.jp/news/" />
+    <meta property="og:image" content="https://csv.ldas.jp/ogp.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-G0619D6ER0"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-G0619D6ER0');
+    </script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/nakamura196/ldas-design-system@v0.7.1/src/styles/static.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;display=swap" />
+    <link rel="stylesheet" href="../assets/site.css" />
+  </head>
+  <body>
+    <header class="ds-header">
+      <div class="ds-header__inner">
+        <a class="ds-header__brand" href="../">CSV Viewer</a>
+        <div class="ds-header__actions">
+          <nav class="ds-header__nav" aria-label="Main">
+            <a class="ds-header__nav-link" href="../usage/"><span data-lang="ja">使い方</span><span data-lang="en">How to use</span></a>
+            <a class="ds-header__nav-link" href="../about/"><span data-lang="ja">このサイトについて</span><span data-lang="en">About</span></a>
+            <a class="ds-header__nav-link" href="../news/" aria-current="page"><span data-lang="ja">お知らせ</span><span data-lang="en">News</span></a>
+          </nav>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang-btn="ja" lang="ja">日本語</button>
+            <button type="button" data-lang-btn="en" lang="en">English</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="ds-title-band ds-title-band--center">
+        <div class="ds-container">
+          <h1 class="ds-page-title"><span data-lang="ja">お知らせ</span><span data-lang="en">News</span></h1>
+          <p class="ds-page-meta"><span data-lang="ja">CSV Viewer の更新の記録です。</span><span data-lang="en">Updates to CSV Viewer.</span></p>
+        </div>
+      </div>
+      <div class="ds-container ds-section">
+        <ul class="news">
+            <li><time datetime="2026-12-11">2026-12-11</time><a href="../news/2026-12-11-redesign/"><span data-lang="ja">デザインを新しくし、案内のページを加えました</span><span data-lang="en">New design and new information pages</span></a></li>
+            <li><time datetime="2026-05-26">2026-05-26</time><a href="../news/2026-05-26-i18n/"><span data-lang="ja">日本語と英語の表示に対応しました</span><span data-lang="en">Japanese and English interface</span></a></li>
+            <li><time datetime="2024-12-06">2024-12-06</time><a href="../news/2024-12-06-release/"><span data-lang="ja">CSV Viewer を公開しました</span><span data-lang="en">CSV Viewer released</span></a></li>
+          </ul>
+      </div>
+    </main>
+    <footer class="ds-footer">
+      <div class="ds-footer__inner">
+        <div class="ds-footer__grid">
+          <div>
+            <p class="ds-footer__brand">CSV Viewer</p>
+            <p class="ds-footer__brand-desc"><span data-lang="ja">URL を指定して CSV を読み込み、ブラウザ上で表として閲覧するツールです。</span><span data-lang="en">A tool that loads a CSV from a URL and shows it as a table in your browser.</span></p>
+          </div>
+          <div class="ds-footer__col">
+            <h2 class="ds-footer__heading"><span data-lang="ja">サイト案内</span><span data-lang="en">Site</span></h2>
+            <ul class="ds-footer__list">
+              <li><a class="ds-footer__link" href="../"><span data-lang="ja">ホーム</span><span data-lang="en">Home</span></a></li>
+              <li><a class="ds-footer__link" href="../about/"><span data-lang="ja">このサイトについて</span><span data-lang="en">About</span></a></li>
+              <li><a class="ds-footer__link" href="../news/"><span data-lang="ja">お知らせ</span><span data-lang="en">News</span></a></li>
+            </ul>
+          </div>
+          <div class="ds-footer__col">
+            <h2 class="ds-footer__heading"><span data-lang="ja">使う</span><span data-lang="en">Use</span></h2>
+            <ul class="ds-footer__list">
+              <li><a class="ds-footer__link" href="../usage/"><span data-lang="ja">使い方</span><span data-lang="en">How to use</span></a></li>
+              <li><a class="ds-footer__link" href="../#samples-heading"><span data-lang="ja">サンプル</span><span data-lang="en">Samples</span></a></li>
+              <li><a class="ds-footer__link" href="https://github.com/nakamura196/csv_viewer/issues" target="_blank" rel="noopener noreferrer"><span data-lang="ja">不具合の報告・要望</span><span data-lang="en">Report a problem</span></a></li>
+            </ul>
+          </div>
+          <div class="ds-footer__col">
+            <h2 class="ds-footer__heading"><span data-lang="ja">関連リンク</span><span data-lang="en">Links</span></h2>
+            <ul class="ds-footer__list">
+              <li><a class="ds-footer__link" href="https://github.com/nakamura196/csv_viewer" target="_blank" rel="noopener noreferrer"><span data-lang="ja">GitHub リポジトリ</span><span data-lang="en">GitHub repository</span></a></li>
+              <li><a class="ds-footer__link" href="https://nakamura196.github.io/portfolio/" target="_blank" rel="noopener noreferrer"><span data-lang="ja">ほかのツール</span><span data-lang="en">Other tools</span></a></li>
+              <li><a class="ds-footer__link" href="https://nakamura196.github.io/ldas-design-system/" target="_blank" rel="noopener noreferrer"><span data-lang="ja">LDAS Design System</span><span data-lang="en">LDAS Design System</span></a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="ds-footer__copyright">© 2026 <span data-lang="ja">中村 覚</span><span data-lang="en">Satoru Nakamura</span></div>
+      </div>
+    </footer>
+    <script src="../assets/site.js"></script>
+  </body>
+</html>
