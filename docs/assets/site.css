@@ -1,0 +1,60 @@
+/* 全ページ共通。LDAS Design System の static.css の後に読み込む。
+   static.css のヘッダー・フッターはビューア型 (白地・明朝) なので、
+   design-guidelines.md 2 のポータル型 (濃青のヘッダー・ゴシック) をここで当てる。 */
+:root {
+  --ds-font-sans: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+  --ds-font-serif: var(--ds-font-sans);
+}
+
+/* 内容が短いページでも、フッターを画面の下端に置く */
+body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+main { flex: 1 0 auto; width: 100%; min-width: 0; }
+
+.ds-header { background: var(--ds-blue-800); border-bottom: 0; }
+.ds-header__inner { height: 4rem; }
+.ds-header__brand { color: #fff; font-weight: 700; }
+.ds-header__nav { gap: 1.5rem; }
+.ds-header__nav-link, .ds-header__nav-link:hover { color: #fff; }
+.ds-header__nav-link { padding: 0.25rem 0; border-bottom: 2px solid transparent; white-space: nowrap; }
+.ds-header__nav-link:hover { border-bottom-color: rgba(255, 255, 255, 0.6); }
+.ds-header__nav-link[aria-current] { font-weight: 700; border-bottom-color: var(--ds-yellow); }
+.ds-header a:focus-visible, .ds-header button:focus-visible { outline: 3px solid var(--ds-yellow); outline-offset: 2px; }
+.lang-switch { display: inline-flex; gap: 0.75rem; padding-left: 1.25rem; border-left: 1px solid rgba(255, 255, 255, 0.35); }
+.lang-switch button { padding: 0.25rem 0; font: inherit; font-size: 0.875rem; color: #fff; background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+.lang-switch button[aria-pressed="true"] { font-weight: 700; border-bottom-color: #fff; }
+@media (max-width: 767px) {
+  .ds-header__inner { height: auto; flex-wrap: wrap; padding-top: 0.75rem; padding-bottom: 0.5rem; }
+  .ds-header__actions { display: contents; }
+  .ds-header__nav { order: 1; width: 100%; padding-top: 0.5rem; }
+  .lang-switch { padding-left: 0; border-left: 0; }
+}
+
+.ds-title-band--center { text-align: center; padding: 2.5rem 0 2.25rem; }
+.ds-title-band--center .ds-page-title { font-size: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem); }
+.ds-title-band--center .ds-page-title::after { margin-left: auto; margin-right: auto; }
+
+.ds-footer { background: var(--ds-surface); border-top: 1px solid var(--ds-border); margin-top: 2rem; }
+.ds-footer__inner { padding-top: 2rem; padding-bottom: 1.5rem; }
+.ds-footer__brand { font-size: 1rem; font-weight: 700; }
+.ds-footer__link { color: var(--ds-primary); }
+.ds-footer__link:hover { text-decoration: underline; }
+.ds-footer__copyright { margin-top: 1.5rem; padding-top: 1rem; text-align: left; font-size: 0.8125rem; }
+@media (min-width: 768px) {
+  .ds-footer__grid:has(> *:nth-child(4)) { grid-template-columns: 2fr 1fr 1fr 1fr; }
+}
+html[lang="ja"] [data-lang="en"], html[lang="en"] [data-lang="ja"] { display: none !important; }
+.news { list-style: none; margin: 0; padding: 0; }
+.news li { display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding: 0.75rem 0; border-top: 1px solid var(--ds-border); }
+.news li:first-child { border-top: 0; }
+.news time { flex: 0 0 7.5rem; color: var(--ds-fg-muted); font-variant-numeric: tabular-nums; }
+.news a { flex: 1 1 16rem; }
+.news-more { margin: 0.75rem 0 0; }
+.prose { max-width: 48rem; line-height: 1.8; }
+.prose a { text-decoration: underline; }
+.prose .ds-block:first-child { margin-top: 0; }
+.prose ul, .prose ol { padding-left: 1.5rem; }
+.prose pre { overflow-x: auto; padding: 0.75rem 1rem; background: var(--ds-band); }
+.prose pre code { background: none; border: 0; padding: 0; }
+.pager { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; max-width: 48rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--ds-border); font-size: 0.875rem; }
+.ds-input, .ds-form-row .ds-btn { min-height: 2.75rem; }
+@media (max-width: 639px) { .ds-form-row > .ds-field { margin-bottom: 0; } }

@@ -4,7 +4,8 @@
   "type": "module",
   "description": "Static CSV viewer served from docs/ by GitHub Pages at https://csv.ldas.jp",
   "scripts": {
-    "test": "node --test tests/*.test.mjs && node scripts/check-site.mjs",
+    "build": "node scripts/build-pages.mjs",
+    "test": "node scripts/build-pages.mjs --check && node --test tests/*.test.mjs && node scripts/check-site.mjs",
     "test:site": "node scripts/check-site.mjs",
     "test:live": "node scripts/check-live.mjs"
   },

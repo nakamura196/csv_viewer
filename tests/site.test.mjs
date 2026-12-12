@@ -30,9 +30,10 @@ test('robots.txt が新ホストの sitemap を示す', () => {
   assert.match(read('robots.txt'), new RegExp(`^Sitemap: ${SITE}/sitemap\\.xml$`, 'm'));
 });
 
-test('sitemap.xml は新ホストのトップ 1 件', () => {
+test('sitemap.xml は新ホストのトップと下位ページを示す', () => {
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs, [`${SITE}/`]);
+  assert.equal(locs[0], `${SITE}/`);
+  for (const p of ['usage/', 'about/', 'news/']) assert.ok(locs.includes(`${SITE}/${p}`), p);
 });
 
 test('サイト内の参照は相対パスだけ (/ 始まりはサブパス配信で壊れる)', () => {

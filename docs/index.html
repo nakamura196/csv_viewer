@@ -9,7 +9,7 @@
       content="URL 指定で CSV を読み込み、表として閲覧する軽量ビューア。"
     />
     <meta name="author" content="nakamura196" />
-    <meta name="theme-color" content="#2563eb" />
+    <meta name="theme-color" content="#04385f" />
     <link rel="canonical" href="https://csv.ldas.jp/" />
 
     <!-- Favicon -->
@@ -66,198 +66,219 @@
       href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
     />
 
-    <!-- Design System (@nakamura196/react-ui の static.css)
-         DataTables の CSS より後に読み込んで上書きできる順に置く。
-         ローカル開発時のみ ../../react-ui/src/styles/static.css に書き換えて使う。 -->
+    <!-- LDAS Design System (static.css)
+         DataTables の CSS より後に読み込んで上書きできる順に置く。 -->
     <link
       rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/nakamura196/react-ui@v0.4.0/src/styles/static.css"
+      href="https://cdn.jsdelivr.net/gh/nakamura196/ldas-design-system@v0.7.1/src/styles/static.css"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;display=swap" />
+    <link rel="stylesheet" href="./assets/site.css" />
+    <style>
+      /* 画面は 2 つの状態を持つ。
+         html.has-csv なし: 入口 (題・フォーム・サンプル・お知らせ)
+         html.has-csv あり: 表 (ファイル名・件数・表)。フォームはたたむ */
+      [hidden] { display: none !important; }
+      .view-csv { display: none; }
+      .has-csv .view-csv { display: block; }
+      .has-csv .view-home { display: none; }
+      .has-csv:not(.loader-open) .loader { display: none; }
+      html:not(.has-csv) .ds-title-band { text-align: center; padding: 2.5rem 0 2.25rem; }
+      html:not(.has-csv) .ds-page-title::after { margin-left: auto; margin-right: auto; }
+      html:not(.has-csv) .loader { max-width: 56rem; margin: 0 auto; }
+      .has-csv .ds-title-band { padding: 1.25rem 0; }
+      .has-csv main .ds-section { padding-top: 1.5rem; }
+      /* 表は列が多いほど横幅が要るので、表の画面だけ全幅にする (フッターは 1280px のまま) */
+      .has-csv .ds-container, .has-csv .ds-header__inner { max-width: none; padding-left: clamp(1rem, 2vw, 2rem); padding-right: clamp(1rem, 2vw, 2rem); }
+
+      .csv-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; }
+      .csv-head__text { flex: 1 1 20rem; min-width: 0; }
+      .csv-head .ds-page-title { font-size: clamp(1.375rem, 1.1rem + 1vw, 1.875rem); overflow-wrap: anywhere; }
+      .ds-title-band .ds-page-meta a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+      .ds-title-band a:focus-visible, .ds-title-band button:focus-visible { outline: 3px solid var(--ds-yellow); outline-offset: 2px; box-shadow: none; }
+
+      #csvSource { margin-left: 1rem; }
+      .loader__hint { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--ds-fg-muted); }
+      .has-csv .loader { margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--ds-border); }
+
+      .samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+      .samples .ds-card { display: flex; flex-direction: column; padding: 1rem 1.25rem; }
+      .samples .ds-card:hover { border-color: var(--ds-primary); }
+      .samples__name { font-size: 1.0625rem; font-weight: 700; }
+      .samples__desc { margin: 0.25rem 0 0.75rem; font-size: 0.875rem; }
+      .samples__source { margin: auto 0 0; font-size: 0.75rem; color: var(--ds-fg-muted); overflow-wrap: anywhere; }
+      .samples__source a { text-decoration: underline; }
+
+
+
+      .has-csv .ds-table-wrap { margin-top: 0; }
+    </style>
+    <script>
+      // 描画の前に状態を決め、入口の画面が一瞬見えるのを防ぐ
+      if (new URLSearchParams(location.search).get("u")) {
+        document.documentElement.classList.add("has-csv");
+      }
+    </script>
   </head>
   <body>
+    <!-- build:header -->
     <header class="ds-header">
       <div class="ds-header__inner">
         <a class="ds-header__brand" href="./">CSV Viewer</a>
         <div class="ds-header__actions">
-          <div
-            class="ds-lang-switch"
-            role="group"
-            aria-label="Language"
-            data-i18n-aria-label="langSwitchLabel"
-            style="display: inline-flex; gap: 0.25rem; margin-right: 0.75rem;"
-          >
-            <button
-              type="button"
-              data-lang-btn="ja"
-              style="background: transparent; border: 1px solid currentColor; border-radius: 4px; padding: 0.15rem 0.5rem; font: inherit; color: inherit; cursor: pointer; opacity: 0.6;"
-            >
-              JA
-            </button>
-            <button
-              type="button"
-              data-lang-btn="en"
-              style="background: transparent; border: 1px solid currentColor; border-radius: 4px; padding: 0.15rem 0.5rem; font: inherit; color: inherit; cursor: pointer; opacity: 0.6;"
-            >
-              EN
-            </button>
-          </div>
-          <nav class="ds-header__nav">
-            <a
-              class="ds-header__nav-link"
-              href="https://github.com/nakamura196/csv_viewer"
-              target="_blank"
-              rel="noopener noreferrer"
-              >GitHub</a
-            >
+          <nav class="ds-header__nav" aria-label="Main">
+            <a class="ds-header__nav-link" href="./usage/"><span data-lang="ja">使い方</span><span data-lang="en">How to use</span></a>
+            <a class="ds-header__nav-link" href="./about/"><span data-lang="ja">このサイトについて</span><span data-lang="en">About</span></a>
+            <a class="ds-header__nav-link" href="./news/"><span data-lang="ja">お知らせ</span><span data-lang="en">News</span></a>
           </nav>
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" data-lang-btn="ja" lang="ja">日本語</button>
+            <button type="button" data-lang-btn="en" lang="en">English</button>
+          </div>
         </div>
       </div>
     </header>
+    <!-- /build:header -->
 
-    <main class="ds-container ds-section">
-      <h1 class="ds-h1">CSV Viewer</h1>
-      <p class="ds-lead" data-i18n-html="lead">
-        CSV ファイルの URL を指定して、ブラウザ上で表として閲覧できます。
-        URL クエリ <code>?u=&lt;CSV URL&gt;</code> 付きでアクセスすると、自動で読み込みます。
-      </p>
-
-      <section
-        id="newsSection"
-        class="ds-card"
-        aria-labelledby="news-heading"
-        style="margin-bottom: 1.5rem; border-left: 4px solid #2563eb;"
-      >
-        <h2 id="news-heading" class="ds-card__title" data-i18n="newsTitle">
-          お知らせ
-        </h2>
-        <ul style="margin: 0.5rem 0 0; padding-left: 1.25rem; line-height: 1.7;">
-          <li>
-            <strong>2026-05-26</strong>
-            <span data-i18n="news1">
-              — 多言語対応(日本語 / 英語)と新しいデザインシステムを適用しました。
-            </span>
-          </li>
-          <li>
-            <strong>2024-12-06</strong>
-            <span data-i18n="news0">
-              — CSV Viewer を公開しました。
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <section class="ds-card" aria-labelledby="csv-loader-heading">
-        <h2 id="csv-loader-heading" class="ds-card__title" data-i18n="cardTitle">CSV を読み込む</h2>
-
-        <div class="ds-form-row">
-          <div class="ds-field">
-            <label class="ds-label" for="csvUrl" data-i18n="inputLabel">CSV URL</label>
-            <input
-              type="text"
-              id="csvUrl"
-              class="ds-input"
-              placeholder="https://example.com/data.csv"
-              data-i18n-placeholder="inputPlaceholder"
-              autocomplete="url"
-              inputmode="url"
-            />
+    <main>
+      <div class="ds-title-band">
+        <div class="ds-container">
+          <div class="view-home">
+            <h1 class="ds-page-title">CSV Viewer</h1>
+            <p class="ds-page-meta" data-i18n="lead">CSV ファイルの URL を指定して、ブラウザ上で表として閲覧できます。</p>
           </div>
-          <button id="loadCsv" class="ds-btn" type="button" data-i18n="loadButton">Load CSV</button>
+          <div class="view-csv">
+            <div class="csv-head">
+              <div class="csv-head__text">
+                <h1 class="ds-page-title" id="csvName"></h1>
+                <p class="ds-page-meta">
+                  <span id="csvStatus" role="status"></span>
+                  <a id="csvSource" target="_blank" rel="noopener noreferrer" data-i18n="openSource" hidden>元のファイル</a>
+                </p>
+              </div>
+              <button
+                id="toggleLoader"
+                class="ds-btn ds-btn--secondary"
+                type="button"
+                aria-expanded="false"
+                aria-controls="loader"
+                data-i18n="openAnother"
+              >別の CSV を開く</button>
+            </div>
+          </div>
         </div>
+      </div>
 
-        <div id="csvError" class="ds-error" hidden></div>
+      <div class="ds-container ds-section">
+        <section id="loader" class="loader" aria-label="CSV を読み込む" data-i18n-aria-label="cardTitle">
+          <div class="ds-form-row">
+            <div class="ds-field">
+              <label class="ds-label" for="csvUrl" data-i18n="inputLabel">CSV の URL</label>
+              <input
+                type="text"
+                id="csvUrl"
+                class="ds-input"
+                placeholder="https://example.com/data.csv"
+                data-i18n-placeholder="inputPlaceholder"
+                autocomplete="url"
+                inputmode="url"
+              />
+            </div>
+            <button id="loadCsv" class="ds-btn" type="button" data-i18n="loadButton">読み込む</button>
+          </div>
+          <div id="csvError" class="ds-error" role="alert" hidden></div>
+          <p class="loader__hint" data-i18n-html="hint">
+            このページの URL に <code>?u=&lt;CSV の URL&gt;</code> を付けると、開いたときに自動で読み込みます。
+          </p>
+        </section>
 
-        <p class="ds-muted" style="margin-top: 1rem; font-size: 0.875rem;">
-          <span data-i18n="sampleLabel">サンプル:</span>
-          <a
-            href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fomeka-j%2FOmeka-S-module-BulkImport-Sample-Data%2Frefs%2Fheads%2Fmain%2Fitem.csv"
-            >Omeka S BulkImport item.csv</a
-          >
-          <span aria-hidden="true"> / </span>
-          <a
-            href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fmwaskom%2Fseaborn-data%2Fmaster%2Firis.csv"
-            >iris.csv</a
-          >
-          <span aria-hidden="true"> / </span>
-          <a
-            href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fdatasciencedojo%2Fdatasets%2Fmaster%2Ftitanic.csv"
-            >titanic.csv</a
-          >
-          <br />
-          <small style="color: #6b7280;">
-            <span data-i18n="sourceLabel">出典:</span>
-            <a
-              href="https://github.com/omeka-j/Omeka-S-module-BulkImport-Sample-Data"
-              target="_blank"
-              rel="noopener noreferrer"
-              >omeka-j/Omeka-S-module-BulkImport-Sample-Data</a
-            >
-            (CC0-1.0) /
-            <a
-              href="https://github.com/mwaskom/seaborn-data"
-              target="_blank"
-              rel="noopener noreferrer"
-              >mwaskom/seaborn-data</a
-            >
-            /
-            <a
-              href="https://github.com/datasciencedojo/datasets"
-              target="_blank"
-              rel="noopener noreferrer"
-              >datasciencedojo/datasets</a
-            >
-          </small>
-        </p>
-      </section>
+        <section class="ds-block view-home" aria-labelledby="samples-heading">
+          <h2 id="samples-heading" class="ds-block-title" data-i18n="sampleLabel">サンプル</h2>
+          <ul class="samples">
+            <li class="ds-card">
+              <a class="samples__name" href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fomeka-j%2FOmeka-S-module-BulkImport-Sample-Data%2Frefs%2Fheads%2Fmain%2Fitem.csv">Omeka S BulkImport item.csv</a>
+              <p class="samples__desc" data-i18n="sampleOmeka">Omeka S の一括登録用のデータ（Dublin Core の列）</p>
+              <p class="samples__source">
+                <span data-i18n="sourceLabel">出典:</span>
+                <a href="https://github.com/omeka-j/Omeka-S-module-BulkImport-Sample-Data" target="_blank" rel="noopener noreferrer">omeka-j/Omeka-S-module-BulkImport-Sample-Data</a> (CC0-1.0)
+              </p>
+            </li>
+            <li class="ds-card">
+              <a class="samples__name" href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fmwaskom%2Fseaborn-data%2Fmaster%2Firis.csv">iris.csv</a>
+              <p class="samples__desc" data-i18n="sampleIris">アヤメ 3 種の花の計測値</p>
+              <p class="samples__source">
+                <span data-i18n="sourceLabel">出典:</span>
+                <a href="https://github.com/mwaskom/seaborn-data" target="_blank" rel="noopener noreferrer">mwaskom/seaborn-data</a>
+              </p>
+            </li>
+            <li class="ds-card">
+              <a class="samples__name" href="?u=https%3A%2F%2Fraw.githubusercontent.com%2Fdatasciencedojo%2Fdatasets%2Fmaster%2Ftitanic.csv">titanic.csv</a>
+              <p class="samples__desc" data-i18n="sampleTitanic">タイタニック号の乗客の記録</p>
+              <p class="samples__source">
+                <span data-i18n="sourceLabel">出典:</span>
+                <a href="https://github.com/datasciencedojo/datasets" target="_blank" rel="noopener noreferrer">datasciencedojo/datasets</a>
+              </p>
+            </li>
+          </ul>
+        </section>
 
-      <section class="ds-table-wrap" data-i18n-aria-label="tableAriaLabel" aria-label="CSV テーブル">
-        <table id="csvTable" class="display" style="width: 100%">
-          <thead>
-            <tr id="tableHead"></tr>
-          </thead>
-          <tbody id="tableBody"></tbody>
-        </table>
-      </section>
+        <section class="ds-block view-home" aria-labelledby="news-heading">
+          <h2 id="news-heading" class="ds-block-title" data-i18n="newsTitle">お知らせ</h2>
+          <!-- build:news -->
+    <ul class="news">
+            <li><time datetime="2026-12-11">2026-12-11</time><a href="./news/2026-12-11-redesign/"><span data-lang="ja">デザインを新しくし、案内のページを加えました</span><span data-lang="en">New design and new information pages</span></a></li>
+            <li><time datetime="2026-05-26">2026-05-26</time><a href="./news/2026-05-26-i18n/"><span data-lang="ja">日本語と英語の表示に対応しました</span><span data-lang="en">Japanese and English interface</span></a></li>
+            <li><time datetime="2024-12-06">2024-12-06</time><a href="./news/2024-12-06-release/"><span data-lang="ja">CSV Viewer を公開しました</span><span data-lang="en">CSV Viewer released</span></a></li>
+          </ul>
+    <!-- /build:news -->
+          <p class="news-more"><a href="./news/" data-i18n="newsAll">お知らせの一覧</a></p>
+        </section>
+
+        <section class="ds-table-wrap view-csv" data-i18n-aria-label="tableAriaLabel" aria-label="CSV テーブル">
+          <table id="csvTable" class="display" style="width: 100%"></table>
+        </section>
+      </div>
     </main>
 
+    <!-- build:footer -->
     <footer class="ds-footer">
       <div class="ds-footer__inner">
         <div class="ds-footer__grid">
           <div>
             <p class="ds-footer__brand">CSV Viewer</p>
-            <p class="ds-footer__brand-desc" data-i18n="footerBrandDesc">
-              URL ベースで CSV を読み込んでブラウザ上で閲覧する軽量ビューア。
-            </p>
+            <p class="ds-footer__brand-desc"><span data-lang="ja">URL を指定して CSV を読み込み、ブラウザ上で表として閲覧するツールです。</span><span data-lang="en">A tool that loads a CSV from a URL and shows it as a table in your browser.</span></p>
           </div>
           <div class="ds-footer__col">
-            <h2 class="ds-footer__heading" data-i18n="footerHeading">関連リンク</h2>
+            <h2 class="ds-footer__heading"><span data-lang="ja">サイト案内</span><span data-lang="en">Site</span></h2>
             <ul class="ds-footer__list">
-              <li>
-                <a
-                  class="ds-footer__link"
-                  href="https://github.com/nakamura196/csv_viewer"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n="footerGithub"
-                  >GitHub リポジトリ</a
-                >
-              </li>
-              <li>
-                <a
-                  class="ds-footer__link"
-                  href="https://nakamura196.github.io/portfolio/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-i18n="footerOtherTools"
-                  >nakamura196 の他のツール</a
-                >
-              </li>
+              <li><a class="ds-footer__link" href="./"><span data-lang="ja">ホーム</span><span data-lang="en">Home</span></a></li>
+              <li><a class="ds-footer__link" href="./about/"><span data-lang="ja">このサイトについて</span><span data-lang="en">About</span></a></li>
+              <li><a class="ds-footer__link" href="./news/"><span data-lang="ja">お知らせ</span><span data-lang="en">News</span></a></li>
+            </ul>
+          </div>
+          <div class="ds-footer__col">
+            <h2 class="ds-footer__heading"><span data-lang="ja">使う</span><span data-lang="en">Use</span></h2>
+            <ul class="ds-footer__list">
+              <li><a class="ds-footer__link" href="./usage/"><span data-lang="ja">使い方</span><span data-lang="en">How to use</span></a></li>
+              <li><a class="ds-footer__link" href="./#samples-heading"><span data-lang="ja">サンプル</span><span data-lang="en">Samples</span></a></li>
+              <li><a class="ds-footer__link" href="https://github.com/nakamura196/csv_viewer/issues" target="_blank" rel="noopener noreferrer"><span data-lang="ja">不具合の報告・要望</span><span data-lang="en">Report a problem</span></a></li>
+            </ul>
+          </div>
+          <div class="ds-footer__col">
+            <h2 class="ds-footer__heading"><span data-lang="ja">関連リンク</span><span data-lang="en">Links</span></h2>
+            <ul class="ds-footer__list">
+              <li><a class="ds-footer__link" href="https://github.com/nakamura196/csv_viewer" target="_blank" rel="noopener noreferrer"><span data-lang="ja">GitHub リポジトリ</span><span data-lang="en">GitHub repository</span></a></li>
+              <li><a class="ds-footer__link" href="https://nakamura196.github.io/portfolio/" target="_blank" rel="noopener noreferrer"><span data-lang="ja">ほかのツール</span><span data-lang="en">Other tools</span></a></li>
+              <li><a class="ds-footer__link" href="https://nakamura196.github.io/ldas-design-system/" target="_blank" rel="noopener noreferrer"><span data-lang="ja">LDAS Design System</span><span data-lang="en">LDAS Design System</span></a></li>
             </ul>
           </div>
         </div>
-        <div class="ds-footer__copyright">© 2026 nakamura196</div>
+        <div class="ds-footer__copyright">© 2026 <span data-lang="ja">中村 覚</span><span data-lang="en">Satoru Nakamura</span></div>
       </div>
     </footer>
+    <!-- /build:footer -->
 
     <script>
       // ---------- i18n ----------
@@ -269,26 +290,28 @@
           title: "CSV Viewer",
           metaDescription:
             "URL 指定で CSV を読み込み、表として閲覧する軽量ビューア。",
-          lead:
-            "CSV ファイルの URL を指定して、ブラウザ上で表として閲覧できます。 URL クエリ <code>?u=&lt;CSV URL&gt;</code> 付きでアクセスすると、自動で読み込みます。",
+          lead: "CSV ファイルの URL を指定して、ブラウザ上で表として閲覧できます。",
+          hint:
+            "このページの URL に <code>?u=&lt;CSV の URL&gt;</code> を付けると、開いたときに自動で読み込みます。",
+          openAnother: "別の CSV を開く",
+          openSource: "元のファイル",
+          loading: "読み込み中...",
+          summary: (rows, cols) => `${rows.toLocaleString("ja")} 行 × ${cols.toLocaleString("ja")} 列`,
+          sampleOmeka: "Omeka S の一括登録用のデータ（Dublin Core の列）",
+          sampleIris: "アヤメ 3 種の花の計測値",
+          sampleTitanic: "タイタニック号の乗客の記録",
           newsTitle: "お知らせ",
-          news0: "— CSV Viewer を公開しました。",
-          news1: "— 多言語対応(日本語 / 英語)と新しいデザインシステムを適用しました。",
+          newsAll: "お知らせの一覧",
           cardTitle: "CSV を読み込む",
           inputLabel: "CSV の URL",
           inputPlaceholder: "https://example.com/data.csv",
           loadButton: "読み込む",
-          langSwitchLabel: "言語",
-          sampleLabel: "サンプル:",
+          sampleLabel: "サンプル",
           sourceLabel: "出典:",
           tableAriaLabel: "CSV テーブル",
-          footerBrandDesc:
-            "URL ベースで CSV を読み込んでブラウザ上で閲覧する軽量ビューア。",
-          footerHeading: "関連リンク",
-          footerGithub: "GitHub リポジトリ",
-          footerOtherTools: "nakamura196 の他のツール",
           errUrlRequired: "CSV の URL を入力してください。",
-          errLoadFailed: "CSV の読み込みに失敗しました: ",
+          errLoadFailed: "CSV の読み込みに失敗しました。URL と、配布元が外部からの読み込み（CORS）を許可しているかを確認してください。",
+          errEmpty: "表として表示できるデータがありませんでした。",
           dt: {
             search: "検索:",
             lengthMenu: "_MENU_ 件表示",
@@ -306,26 +329,28 @@
           title: "CSV Viewer",
           metaDescription:
             "Lightweight viewer that loads CSV files by URL and displays them as a table.",
-          lead:
-            'Enter the URL of a CSV file to view it as a table in your browser. Append <code>?u=&lt;CSV URL&gt;</code> to the page URL to load it automatically.',
-          newsTitle: "Announcements",
-          news0: "— CSV Viewer was released.",
-          news1: "— Added multilingual support (Japanese / English) and applied a new design system.",
+          lead: "Enter the URL of a CSV file to view it as a table in your browser.",
+          hint:
+            "Append <code>?u=&lt;CSV URL&gt;</code> to this page's URL to load a file automatically.",
+          openAnother: "Open another CSV",
+          openSource: "Source file",
+          loading: "Loading...",
+          summary: (rows, cols) => `${rows.toLocaleString("en")} rows × ${cols.toLocaleString("en")} columns`,
+          sampleOmeka: "Data for bulk import into Omeka S (Dublin Core columns)",
+          sampleIris: "Flower measurements of three iris species",
+          sampleTitanic: "Passenger records of the Titanic",
+          newsTitle: "News",
+          newsAll: "All news",
           cardTitle: "Load a CSV",
           inputLabel: "CSV URL",
           inputPlaceholder: "https://example.com/data.csv",
           loadButton: "Load CSV",
-          langSwitchLabel: "Language",
-          sampleLabel: "Samples:",
+          sampleLabel: "Samples",
           sourceLabel: "Source:",
           tableAriaLabel: "CSV table",
-          footerBrandDesc:
-            "Lightweight viewer that loads CSV files by URL.",
-          footerHeading: "Links",
-          footerGithub: "GitHub repository",
-          footerOtherTools: "Other tools by nakamura196",
           errUrlRequired: "Please enter a CSV URL.",
-          errLoadFailed: "Failed to load CSV: ",
+          errLoadFailed: "Failed to load the CSV. Check the URL and that the server allows cross-origin requests (CORS).",
+          errEmpty: "The file has no data to show as a table.",
           dt: {}, // English is DataTables' default
         },
       };
@@ -342,6 +367,7 @@
       }
 
       let currentLang = detectLang();
+      let lastTableResult = null;
 
       function t(key) {
         return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ja[key];
@@ -371,10 +397,10 @@
           if (v != null) el.setAttribute("aria-label", v);
         });
 
+        renderCsvHead();
+
         document.querySelectorAll("[data-lang-btn]").forEach((btn) => {
           const active = btn.dataset.langBtn === lang;
-          btn.style.opacity = active ? "1" : "0.6";
-          btn.style.fontWeight = active ? "700" : "400";
           btn.setAttribute("aria-pressed", active ? "true" : "false");
         });
       }
@@ -409,18 +435,59 @@
         el.hidden = true;
       }
 
-      let lastTableResult = null;
+      /** URL からファイル名を取り出す。.csv 等で終わらない配信 URL はホスト名を添える。 */
+      function csvNameFromUrl(csvUrl) {
+        try {
+          const u = new URL(csvUrl, window.location.href);
+          const last = u.pathname.split("/").filter(Boolean).pop() || "";
+          let name = last;
+          try { name = decodeURIComponent(last); } catch (_) {}
+          return /\.[a-z0-9]{2,4}$/i.test(name) ? name : [name, u.hostname].filter(Boolean).join(" — ");
+        } catch (_) {
+          return csvUrl;
+        }
+      }
+
+      /** 表の画面の題・件数・元ファイルへのリンク。入口の画面では何もしない。 */
+      function renderCsvHead() {
+        const csvUrl = getCsvUrlFromQuery();
+        if (!csvUrl || !document.documentElement.classList.contains("has-csv")) return;
+        const name = csvNameFromUrl(csvUrl);
+        document.title = `${name} | CSV Viewer`;
+        document.getElementById("csvName").textContent = name;
+        document.getElementById("csvStatus").textContent = lastTableResult
+          ? t("summary")(lastTableResult.data.length, lastTableResult.keys.length)
+          : t("loading");
+        const link = document.getElementById("csvSource");
+        // javascript: などを href に入れない
+        if (/^https?:\/\//i.test(csvUrl)) {
+          link.href = csvUrl;
+          link.hidden = false;
+        }
+      }
+
+      /** 読み込めなかったときは入口の画面に戻し、フォームと理由を見せる。 */
+      function failCsv(msg) {
+        document.documentElement.classList.remove("has-csv", "loader-open");
+        document.title = t("title");
+        showError(msg);
+      }
 
       function renderTable({ keys, data }) {
         $("#csvTable").DataTable({
           destroy: true,
           paging: true,
+          pageLength: 25,
           searching: true,
           info: true,
           scrollX: true,
           order: [[0, "asc"]],
           data: data,
-          columns: keys.map((key) => ({ title: key })),
+          // CSV の中身は外部の入力。HTML として解釈させず、必ず文字として表示する (XSS 対策)
+          columns: keys.map((key) => ({
+            title: $("<div>").text(key).html(),
+            render: $.fn.dataTable.render.text(),
+          })),
           language: I18N[currentLang].dt || {},
         });
       }
@@ -439,12 +506,17 @@
           complete: (results) => {
             const rows = results.data;
             const keys = Object.keys(rows[0] || {});
+            if (keys.length === 0) {
+              failCsv(t("errEmpty"));
+              return;
+            }
             const data = rows.map((row) => keys.map((k) => row[k]));
             lastTableResult = { keys, data };
+            renderCsvHead();
             renderTable(lastTableResult);
           },
-          error: (error) => {
-            showError(t("errLoadFailed") + error.message);
+          error: () => {
+            failCsv(t("errLoadFailed"));
           },
         });
       }
@@ -473,11 +545,15 @@
         }
       });
 
+      document.getElementById("toggleLoader").addEventListener("click", (e) => {
+        const open = document.documentElement.classList.toggle("loader-open");
+        e.currentTarget.setAttribute("aria-expanded", String(open));
+        if (open) document.getElementById("csvUrl").select();
+      });
+
       const csvUrlFromQuery = getCsvUrlFromQuery();
       if (csvUrlFromQuery) {
         document.getElementById("csvUrl").value = csvUrlFromQuery;
-        const news = document.getElementById("newsSection");
-        if (news) news.hidden = true;
         loadCsv(csvUrlFromQuery);
       }
     </script>

@@ -13,7 +13,7 @@ Please open an issue at <https://github.com/nakamura196/csv_viewer/issues> and i
 
 ## Development
 
-This project is a single static page under `docs/`. No build step is required.
+The site is plain HTML under `docs/`. The viewer itself is `docs/index.html`. The shared header and footer and the information pages (How to use, About, News) are written by `npm run build` from `scripts/content.mjs`; commit the output together with the source. To add a news item, add an entry at the top of `news` in that file.
 
 ```bash
 git clone https://github.com/nakamura196/csv_viewer.git
@@ -21,7 +21,7 @@ cd csv_viewer
 python -m http.server   # then open http://localhost:8000/docs/
 ```
 
-The page loads its design tokens from `@nakamura196/react-ui`'s `static.css`. During local development the stylesheet is referenced via a relative path (`../../react-ui/src/styles/static.css`); production builds should swap that for a pinned jsDelivr URL.
+The pages load the [LDAS Design System](https://github.com/nakamura196/ldas-design-system) `static.css` from a pinned jsDelivr URL.
 
 Functional libraries (PapaParse, jQuery, DataTables) are loaded from CDN — no `node_modules` to install.
 
